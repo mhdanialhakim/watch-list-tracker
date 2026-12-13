@@ -9,7 +9,12 @@
 // entry data is per-user and never cached with "use cache", so the server always reads fresh
 // data. What can go stale is the browser's router cache (prefetched pages, back/forward pages).
 //   - revalidatePath(path): marks that route stale and clears prefetched copies on the client.
-//   - refresh(): re-renders the page the user is currently on, without navigating.
+//   - refresh(): re-renders the page the user is currently on, without navigating. In the
+//     add/edit dialog that includes the dashboard underneath, so the list updates right away.
+//
+// Create/update/delete RETURN a result instead of redirecting: the client then shows a toast
+// (notify) and decides where to go: router.back() closes the dialog without leaving an extra
+// history entry; on the full page it replaces the URL with /dashboard.
 
 import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -35,6 +40,7 @@ import {
 } from "@/lib/validation/entry";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
+type DeleteResult = { ok: true; title: string } | { ok: false; error: string };
 
 /** Auth check shared by every action. Redirects to /login if the session is gone. */
 async function requireUser() {
@@ -129,7 +135,8 @@ export async function createEntry(
   }
 
   revalidatePath("/dashboard");
-  redirect("/dashboard");
+  refresh();
+  return { success: { title: data.title } };
 }
 
 // ---- Update ----------------------------------------------------------------------------------------
@@ -183,17 +190,22 @@ export async function updateEntry(
 
   revalidatePath("/dashboard");
   revalidatePath(`/entries/${id}/edit`);
-  redirect("/dashboard");
+  refresh();
+  return { success: { title: changes.title } };
 }
 
 // ---- Delete ----------------------------------------------------------------------------------------
 
-export async function deleteEntry(id: string): Promise<ActionResult> {
+export async function deleteEntry(id: string): Promise<DeleteResult> {
   const { supabase, user } = await requireUser();
 
   if (!entryIdSchema.safeParse(id).success) return { ok: false, error: "Entry not found." };
 
-  const { data, error } = await supabase.from("watch_entries").delete().eq("id", id).select("id");
+  const { data, error } = await supabase
+    .from("watch_entries")
+    .delete()
+    .eq("id", id)
+    .select("id, title");
   if (error) return { ok: false, error: toFriendlyDbError(error, "deleteEntry").message };
   if (data.length === 0) return { ok: false, error: "Entry not found. It may already be deleted." };
 
@@ -202,7 +214,8 @@ export async function deleteEntry(id: string): Promise<ActionResult> {
 
   revalidatePath("/dashboard");
   revalidatePath(`/entries/${id}/edit`);
-  redirect("/dashboard");
+  refresh();
+  return { ok: true, title: data[0]!.title };
 }
 
 // ---- +1 episode (compare-and-swap) -----------------------------------------------------------------

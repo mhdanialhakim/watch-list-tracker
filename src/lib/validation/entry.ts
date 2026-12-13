@@ -168,6 +168,8 @@ export type EntryFormState = {
   /** Per-field errors. "cover_file" is the upload input (checked on the server, not by Zod). */
   fieldErrors?: Partial<Record<EntryField | "cover_file", string[]>>;
   values?: EntryFormValues;
+  /** Set when the save worked. The client shows a toast and closes the dialog / leaves the page. */
+  success?: { title: string };
 };
 
 // ---- +1 episode ------------------------------------------------------------------------------------

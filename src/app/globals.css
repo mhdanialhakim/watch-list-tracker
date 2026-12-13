@@ -100,6 +100,8 @@
   --sidebar-ring: #dbff00;
   /* Glass: translucent surface colour, thin light border, soft shadow. */
   --glass-bg: color-mix(in oklab, var(--card) 62%, transparent);
+  /* Floating layers (dialogs, toasts) sit over busy content, so they're more opaque. */
+  --glass-bg-strong: color-mix(in oklab, var(--card) 90%, transparent);
   --glass-border: rgb(247 250 252 / 0.1);
   --glass-shadow: 0 8px 24px -12px rgb(3 12 20 / 0.6);
 }
@@ -119,6 +121,15 @@
   backdrop-filter: blur(12px) saturate(140%);
 }
 
+/* Dialogs, alert dialogs and toasts: same look, more opaque so text over busy content stays crisp. */
+@utility glass-strong {
+  background-color: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
 @utility glass-list {
   background-color: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -133,8 +144,10 @@
 @media (prefers-reduced-transparency: reduce) {
   :root {
     --glass-bg: var(--card);
+    --glass-bg-strong: var(--card);
   }
   .glass,
+  .glass-strong,
   .glass-list {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -144,6 +157,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --glass-bg: var(--card);
+    --glass-bg-strong: var(--card);
   }
 }
 
@@ -171,6 +185,20 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
     background-image: none;
+  }
+}
+
+/* Text "working" pulse, used by Attachment titles while a file is being prepared. */
+@keyframes text-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility shimmer {
+  animation: text-pulse 1.4s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 

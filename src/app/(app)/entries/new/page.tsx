@@ -1,41 +1,20 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { EntryForm } from "@/components/entries/entry-form";
+import { NewEntryContent } from "@/components/entries/new-entry-content";
 import { FormSkeleton } from "@/components/skeletons";
-import { createEntry } from "@/lib/entries/actions";
-import { getCategoryOptions, requirePageUser } from "@/lib/entries/queries";
 
 export const metadata: Metadata = { title: "Add entry · Watch Tracker" };
 
+// Full page: shown on a refresh or a direct link. Clicking "Add entry" inside the app opens
+// the same content in a dialog instead (see @modal/(.)entries/new).
 export default function NewEntryPage() {
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Add entry</h1>
       <Suspense fallback={<FormSkeleton rows={2} />}>
-        <NewEntryForm />
+        <NewEntryContent />
       </Suspense>
     </div>
-  );
-}
-
-async function NewEntryForm() {
-  const { supabase } = await requirePageUser();
-  const categories = await getCategoryOptions(supabase);
-
-  if (categories.length === 0) {
-    // Empty state: every user gets 4 categories at signup, so this is rare.
-    return (
-      <p className="text-muted-foreground">You need at least one category before adding entries.</p>
-    );
-  }
-
-  return (
-    <EntryForm
-      action={createEntry}
-      categories={categories}
-      submitLabel="Add entry"
-      pendingLabel="Adding…"
-    />
   );
 }

@@ -45,6 +45,12 @@ I am learning while building. Act as a mentor:
 - Never expose secrets. Only `NEXT_PUBLIC_` vars may reach the browser, and never the secret key.
   Never create or edit `.env.local`; the user manages it. `.env.example` lists variable names only.
 - Every Server Action: check auth with `supabase.auth.getUser()` first, then validate input with Zod.
+- Mutations that need user feedback RETURN a result (e.g. `{ success: { title } }`) instead of
+  `redirect()`: the client shows a toast and navigates (`router.back()` in a dialog,
+  `router.replace()` on a full page). Call `revalidatePath` + `refresh()` before returning.
+- Cache Components keeps left pages alive in a hidden `<Activity>` (state and effects survive).
+  Effects re-run when a page is shown again: handle one-shot results once (guard with a ref), and
+  reset throwaway UI by keying it on `useRouter().bfcacheId` (see `entry-dialog.tsx`).
 - Auth checks: `getUser()` in Server Actions, Route Handlers and protected pages (authoritative,
   hits the Auth server). `getClaims()` only in `src/proxy.ts`, which refreshes the session and
   redirects. Never trust `getSession()` on the server. The proxy is not the only auth check:
@@ -96,6 +102,18 @@ Loading: pass `loading={pending}` and `loadingText="Saving"` to `Button` (spinne
 Skeletons: use `Skeleton` / the shaped skeletons in `src/components/skeletons.tsx`, shaped like
 the real content and wrapped in a `role="status"` region. The shimmer is static under
 `prefers-reduced-motion`.
+
+Feedback: use `notify.success(title, detail?)` / `notify.error(title, detail?)` from
+`src/lib/notify.ts` (Sonner, mounted once in the root layout) for the result of every user action,
+success and failure. Keep inline field errors for validation; the toast is the summary.
+
+Add/edit dialogs: intercepting + parallel routes. `src/app/(app)/@modal` holds `(.)entries/...`
+pages wrapped in `EntryDialog` (full-height sheet on phones, centered on desktop; the form portals its buttons into a solid footer row outside the scroll area);
+refresh or a direct link renders the normal full page. Content lives in shared Server Components
+(`new-entry-content.tsx`, `edit-entry-content.tsx`) used by both. Closing = `router.back()`, with a
+discard warning when the form is dirty. To close the slot on other routes, add an explicit
+`@modal/<route>/page.tsx` returning null; never a `[...catchAll]` (it also claims `/login` and
+`/signup` from the `(auth)` route group and 404s them).
 
 ## Git
 

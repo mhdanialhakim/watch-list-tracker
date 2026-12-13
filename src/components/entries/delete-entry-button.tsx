@@ -1,5 +1,7 @@
 "use client";
 
+import { Trash2Icon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import {
@@ -15,29 +17,47 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { deleteEntry } from "@/lib/entries/actions";
+import { notify } from "@/lib/notify";
+
+import { useEntryDialog } from "./entry-dialog";
 
 export function DeleteEntryButton({ id, title }: { id: string; title: string }) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+  const dialog = useEntryDialog(); // null on the full page
 
   function confirmDelete() {
-    setError(null);
     startTransition(async () => {
-      // On success the action redirects to /dashboard, so we only get here on failure.
       const result = await deleteEntry(id);
+      setOpen(false);
       if (!result.ok) {
-        setError(result.error);
-        setOpen(false);
+        notify.error("Couldn't delete entry", result.error);
+        return;
       }
+      notify.success("Entry deleted", `“${result.title}” was removed from your list.`);
+      // Same as after a save: close the dialog, or leave the (now empty) full page.
+      if (dialog) dialog.close();
+      else router.replace("/dashboard");
     });
   }
 
   return (
     <>
       <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogTrigger render={<Button variant="destructive" />}>
-          Delete entry
+        {/* Quiet until hovered: red text, no fill. Icon-only on phones (with an accessible name). */}
+        <AlertDialogTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              className="h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:h-9"
+            />
+          }
+        >
+          <Trash2Icon data-icon="inline-start" aria-hidden="true" />
+          <span className="sr-only sm:not-sr-only">Delete</span>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -59,11 +79,6 @@ export function DeleteEntryButton({ id, title }: { id: string; title: string }) 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
     </>
   );
 }
