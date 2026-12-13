@@ -4,7 +4,7 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { signup } from "@/lib/auth/actions";
 
-export const metadata: Metadata = { title: "Sign up · Watch Tracker" };
+export const metadata: Metadata = { title: "Sign up · Watch List Tracker" };
 
 export default function SignupPage() {
   return (

@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Watch Tracker",
+  title: "Watch List Tracker",
   description: "Track the anime, movies and shows you watch.",
 };
 

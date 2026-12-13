@@ -4,7 +4,7 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { login } from "@/lib/auth/actions";
 
-export const metadata: Metadata = { title: "Log in · Watch Tracker" };
+export const metadata: Metadata = { title: "Log in · Watch List Tracker" };
 
 // Server Component: renders static markup; the interactive form is the AuthForm client component.
 // Logged-in visitors never get here: src/proxy.ts redirects them to /dashboard.

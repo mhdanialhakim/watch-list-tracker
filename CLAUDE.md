@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Watch Tracker
+# Watch List Tracker
 
 Personal watch-history tracker (anime, movies, TV shows, anything). Users add entries manually;
 there is no external media API yet.

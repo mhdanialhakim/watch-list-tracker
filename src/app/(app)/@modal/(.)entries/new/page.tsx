@@ -5,7 +5,7 @@ import { EntryDialog } from "@/components/entries/entry-dialog";
 import { NewEntryContent } from "@/components/entries/new-entry-content";
 import { FormSkeleton } from "@/components/skeletons";
 
-export const metadata: Metadata = { title: "Add to watch list · Watch Tracker" };
+export const metadata: Metadata = { title: "Add to watch list · Watch List Tracker" };
 
 // Intercepted /entries/new: "(.)" = the "entries" segment at the same level as this slot's
 // parent ((app) is a route group, so that's the root). Shown only on client-side navigation;

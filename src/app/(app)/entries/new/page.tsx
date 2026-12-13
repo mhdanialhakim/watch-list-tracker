@@ -5,7 +5,7 @@ import { NewEntryContent } from "@/components/entries/new-entry-content";
 import { PageBackButton } from "@/components/page-back-button";
 import { FormSkeleton } from "@/components/skeletons";
 
-export const metadata: Metadata = { title: "Add to watch list · Watch Tracker" };
+export const metadata: Metadata = { title: "Add to watch list · Watch List Tracker" };
 
 // Full page: shown on a refresh or a direct link. Clicking "Add new" inside the app opens
 // the same content in a dialog instead (see @modal/(.)entries/new).

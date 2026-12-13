@@ -5,7 +5,7 @@ import { EditEntryContent } from "@/components/entries/edit-entry-content";
 import { EntryDialog } from "@/components/entries/entry-dialog";
 import { FormSkeleton } from "@/components/skeletons";
 
-export const metadata: Metadata = { title: "Edit · Watch Tracker" };
+export const metadata: Metadata = { title: "Edit · Watch List Tracker" };
 
 // Intercepted /entries/[id]/edit (see the note in (.)entries/new/page.tsx). The content does its
 // own auth check and RLS-scoped query, exactly like the full page.

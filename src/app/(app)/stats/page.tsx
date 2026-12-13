@@ -10,7 +10,7 @@ import { STATUS_LABELS } from "@/lib/entries/status";
 import { dashboardHref } from "@/lib/validation/dashboard-filters";
 import { watchStatsSchema } from "@/lib/validation/stats";
 
-export const metadata: Metadata = { title: "Stats · Watch Tracker" };
+export const metadata: Metadata = { title: "Stats · Watch List Tracker" };
 
 // Protected by the deny-by-default proxy; StatsContent still checks the user itself.
 export default function StatsPage() {

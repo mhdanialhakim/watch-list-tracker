@@ -19,7 +19,7 @@ import {
   type DashboardFilters as Filters,
 } from "@/lib/validation/dashboard-filters";
 
-export const metadata: Metadata = { title: "Dashboard · Watch Tracker" };
+export const metadata: Metadata = { title: "Dashboard · Watch List Tracker" };
 
 // Static shell (the heading) + everything per-user inside <Suspense>. `searchParams` only exists
 // at request time, so it's awaited inside the boundary (Cache Components rule).

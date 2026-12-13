@@ -29,7 +29,7 @@ export default function AppLayout({
             href="/dashboard"
             className="mr-auto flex min-h-11 items-center rounded-lg pr-2 font-semibold tracking-tight whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
           >
-            Watch Tracker
+            Watch List Tracker
           </Link>
           <DesktopNav />
           {/* A Server Action can be a form's action directly: works without client JS.

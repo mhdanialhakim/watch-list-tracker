@@ -5,7 +5,7 @@ import { EditEntryContent } from "@/components/entries/edit-entry-content";
 import { PageBackButton } from "@/components/page-back-button";
 import { FormSkeleton } from "@/components/skeletons";
 
-export const metadata: Metadata = { title: "Edit · Watch Tracker" };
+export const metadata: Metadata = { title: "Edit · Watch List Tracker" };
 
 // Full page: shown on a refresh or a direct link. "Edit" on a card opens the same content in a
 // dialog instead (see @modal/(.)entries/[id]/edit). `params` is a Promise; it's passed into the

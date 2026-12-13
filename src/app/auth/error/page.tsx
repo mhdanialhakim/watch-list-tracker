@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Link not valid · Watch Tracker" };
+export const metadata: Metadata = { title: "Link not valid · Watch List Tracker" };
 
 // Public page (proxy allow-list). Shown when an email link is invalid, expired or already used.
 // Deliberately vague about which: the details are in the server log.

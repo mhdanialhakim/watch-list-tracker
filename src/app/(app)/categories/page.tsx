@@ -6,7 +6,7 @@ import { CategoryRow, type CategoryRowData } from "@/components/categories/categ
 import { CreateCategoryForm } from "@/components/categories/create-category-form";
 import { requirePageUser } from "@/lib/entries/queries";
 
-export const metadata: Metadata = { title: "Categories · Watch Tracker" };
+export const metadata: Metadata = { title: "Categories · Watch List Tracker" };
 
 // No proxy change needed for this new route: deny-by-default already protects it.
 export default function CategoriesPage() {
