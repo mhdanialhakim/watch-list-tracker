@@ -19,8 +19,8 @@ function Toaster(props: ToasterProps) {
     <Sonner
       theme="dark"
       position="bottom-right"
-      // Phones: Sonner switches to full-width at the bottom; keep clear of the home indicator.
-      // Phones: float above the dialog footer (Save bar is about 68px tall), not on top of it.
+      // Phones (< 600px): full width, floating above the bottom tab bar / dialog footer (about
+      // 66px tall) and the home indicator. 600–639px gets the same lift in globals.css.
       mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom))" }}
       className="toaster group"
       icons={{

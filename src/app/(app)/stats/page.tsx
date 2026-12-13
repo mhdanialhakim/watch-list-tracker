@@ -56,9 +56,9 @@ async function StatsContent() {
   if (stats.total_entries === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed p-10 text-center">
-        <p className="text-muted-foreground">Add entries to see your stats.</p>
+        <p className="text-muted-foreground">Add something to your watch list to see stats.</p>
         <Link href="/entries/new" className={buttonVariants({ variant: "highlight" })}>
-          Add your first entry
+          Add your first title
         </Link>
       </div>
     );
@@ -70,7 +70,7 @@ async function StatsContent() {
     <div className="flex flex-col gap-8">
       {/* ---- Headline numbers ---- */}
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatTile label="Entries" value={stats.total_entries} />
+        <StatTile label="Titles" value={stats.total_entries} />
         <StatTile label="Episodes watched" value={stats.episodes_watched} />
         <StatTile label="Favorites" value={stats.favorites} />
         <StatTile label="Completed (all time)" value={stats.completed_total} />
@@ -81,15 +81,15 @@ async function StatsContent() {
           hint={
             stats.rated_count === 0
               ? "No ratings yet"
-              : `from ${stats.rated_count} rated ${stats.rated_count === 1 ? "entry" : "entries"}`
+              : `from ${stats.rated_count} rated ${stats.rated_count === 1 ? "title" : "titles"}`
           }
         />
       </dl>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Section title="Entries by status">
+        <Section title="By status">
           <BarList
-            unit="entries"
+            unit="titles"
             items={stats.by_status.map((s) => ({
               key: s.status,
               label: STATUS_LABELS[s.status],
@@ -98,9 +98,9 @@ async function StatsContent() {
           />
         </Section>
 
-        <Section title="Entries by category">
+        <Section title="By category">
           <BarList
-            unit="entries"
+            unit="titles"
             items={stats.by_category.map((c) => ({ key: c.id, label: c.name, count: c.count }))}
           />
         </Section>
@@ -110,7 +110,7 @@ async function StatsContent() {
             <p className="text-sm text-muted-foreground">No tags yet.</p>
           ) : (
             <BarList
-              unit="entries"
+              unit="titles"
               items={stats.top_tags.map((t) => ({
                 key: t.tag,
                 label: `#${t.tag}`,

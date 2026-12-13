@@ -5,7 +5,7 @@ import { toast } from "sonner";
  * styling stay consistent. Client-side only (call from Client Components / event handlers);
  * the <Toaster /> that renders them is mounted once in the root layout.
  *
- *   notify.success("Entry added", "“Frieren” is on your list.");
+ *   notify.success("Added to your watch list", "“Frieren” is on your list.");
  *   notify.error("Couldn't save", result.error);
  */
 export const notify = {

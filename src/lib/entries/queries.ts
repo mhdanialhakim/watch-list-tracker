@@ -30,6 +30,28 @@ export async function getCategoryOptions(
   return data;
 }
 
+/** Every tag you have used (for suggestions), de-duplicated and sorted. RLS: only your rows. */
+export async function getTagOptions(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+): Promise<string[]> {
+  const { data, error } = await supabase.from("watch_entries").select("tags");
+  if (error) {
+    console.error("[db] getTagOptions:", error);
+    return []; // suggestions are a nice-to-have: never block the form on them
+  }
+  return uniqueTags(data.map((row) => row.tags));
+}
+
+/** All tags across entries, de-duplicated case-insensitively, sorted A–Z. */
+export function uniqueTags(tagLists: string[][]) {
+  const byKey = new Map<string, string>();
+  for (const tag of tagLists.flat()) {
+    const key = tag.toLowerCase();
+    if (!byKey.has(key)) byKey.set(key, tag);
+  }
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b));
+}
+
 /** Columns a dashboard card needs, plus the category name via the composite foreign key. */
 export const ENTRY_CARD_COLUMNS =
   "id, title, status, season, current_episode, total_episodes, is_favorite, tags, cover_image_url, updated_at, category:categories(name)" as const;

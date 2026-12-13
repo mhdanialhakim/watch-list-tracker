@@ -21,6 +21,7 @@ import {
   FieldLegend,
   FieldSeparator,
   FieldSet,
+  FieldTitle,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -31,8 +32,12 @@ import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 
 import { FieldHint } from "@/components/field-hint";
+import { registerLeaveHandler } from "@/components/page-back-button";
+import { ToggleChoice } from "@/components/toggle-choice";
 
 import { CoverField } from "./cover-field";
+import { EpisodeStepper } from "./episode-stepper";
+import { TagInput } from "./tag-input";
 import { DiscardChangesDialog } from "./discard-changes-dialog";
 import { useEntryDialog } from "./entry-dialog";
 import { STATUS_LABELS, WATCH_STATUSES } from "@/lib/entries/status";
@@ -49,6 +54,8 @@ type EntryFormProps = {
   categories: CategoryOption[];
   /** Starting values (edit mode). Strings, exactly as the inputs hold them. */
   initialValues?: EntryFormValues;
+  /** Tags from your other entries, suggested in the tag field. */
+  tagSuggestions?: string[];
   /** Shown at the left of the action bar, e.g. the Delete button in edit mode. */
   secondaryAction?: React.ReactNode;
   /** Start with "More details" open (create mode only; edit always shows every field). */
@@ -57,11 +64,11 @@ type EntryFormProps = {
 
 const COPY = {
   create: {
-    submit: "Add entry",
-    pending: "Adding entry",
-    success: "Entry added",
+    submit: "Add to list",
+    pending: "Adding",
+    success: "Added to your watch list",
     successDetail: (title: string) => `“${title}” is on your list.`,
-    failure: "Couldn't add entry",
+    failure: "Couldn't add it",
   },
   edit: {
     submit: "Save changes",
@@ -83,6 +90,17 @@ function serializeForm(form: HTMLFormElement) {
   }
   return parts.join("&");
 }
+
+/**
+ * Native date inputs. iOS Safari draws them with its own fixed minimum width (wider than a phone
+ * column) and centred text; appearance-none there (and only there: the @supports check matches
+ * iOS) makes them fit like every other input. The native date picker still opens on tap.
+ */
+const DATE_INPUT =
+  "h-11 min-w-0 sm-fine:h-9 supports-[-webkit-touch-callout:none]:appearance-none supports-[-webkit-touch-callout:none]:text-left";
+
+/** Up to this many categories show as chips; more fall back to a dropdown. */
+const CATEGORY_CHIP_LIMIT = 6;
 
 /** Fields that live inside "More details"; if one has an error, open the section. */
 const DETAIL_FIELDS: EntryField[] = [
@@ -107,6 +125,7 @@ export function EntryForm({
   initialValues = {},
   detailsOpen = false,
   secondaryAction,
+  tagSuggestions = [],
 }: EntryFormProps) {
   const copy = COPY[kind];
   const [state, formAction, pending] = useActionState(action, {});
@@ -148,6 +167,15 @@ export function EntryForm({
     return () => window.removeEventListener("beforeunload", warn);
   }, [isDirty]);
 
+  // Full page only: the ← next to the heading leaves the same way Cancel does (asks first if dirty).
+  useEffect(() => {
+    if (dialog) return;
+    return registerLeaveHandler(() => {
+      if (isDirty()) setDiscardOpen(true);
+      else router.push("/dashboard");
+    });
+  }, [dialog, isDirty, router]);
+
   // ---- After the action --------------------------------------------------------------------------
   // Handle each result ONCE. With Cache Components, Next.js hides pages in <Activity> instead of
   // unmounting them, and re-runs effects when one is shown again; without this guard a restored
@@ -179,9 +207,9 @@ export function EntryForm({
    * entry shows up in "completed this year". It's still editable before saving, and a date the
    * user already set is never overwritten.
    */
-  function fillFinishDateOnComplete(event: React.ChangeEvent<HTMLSelectElement>) {
+  function fillFinishDateOnComplete(status: string) {
     const input = finishDateInput.current;
-    if (event.target.value === "completed" && input && input.value === "") {
+    if (status === "completed" && input && input.value === "") {
       input.value = localToday();
     }
   }
@@ -198,59 +226,43 @@ export function EntryForm({
   const detailSections = (
     <div className="flex flex-col gap-8">
       <FormSection legend="Progress">
-        <Field data-invalid={invalid("status")}>
-          <FieldLabel htmlFor="status">Status</FieldLabel>
-          <NativeSelect
-            id="status"
+        <Field data-invalid={invalid("status")} className="sm:col-span-2">
+          <FieldTitle id="status-label">Status</FieldTitle>
+          <ToggleChoice
             name="status"
+            labelledBy="status-label"
+            options={WATCH_STATUSES.map((status) => ({
+              value: status,
+              label: STATUS_LABELS[status],
+            }))}
             defaultValue={values.status ?? "plan_to_watch"}
-            onChange={fillFinishDateOnComplete}
-            className="w-full"
-          >
-            {WATCH_STATUSES.map((status) => (
-              <NativeSelectOption key={status} value={status}>
-                {STATUS_LABELS[status]}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            onValueChange={fillFinishDateOnComplete}
+            invalid={invalid("status")}
+          />
           <FieldError errors={errorsFor("status")} />
         </Field>
 
-        <Field data-invalid={invalid("rating")}>
-          <FieldLabel htmlFor="rating">Rating</FieldLabel>
-          <NativeSelect
-            id="rating"
-            name="rating"
-            defaultValue={values.rating ?? ""}
-            className="w-full"
-          >
-            <NativeSelectOption value="">No rating</NativeSelectOption>
-            {Array.from({ length: 10 }, (_, i) => 10 - i).map((n) => (
-              <NativeSelectOption key={n} value={String(n)}>
-                {n} / 10
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <FieldError errors={errorsFor("rating")} />
+        <Field
+          data-invalid={invalid("current_episode") || invalid("total_episodes")}
+          className="sm:col-span-2"
+        >
+          <div className="flex items-center gap-1.5">
+            <FieldTitle>Episodes</FieldTitle>
+            <FieldHint id="episodes-hint" label="Episodes">
+              Use − and + or type the number. Leave the total empty if it&apos;s unknown or ongoing.
+            </FieldHint>
+          </div>
+          <EpisodeStepper
+            defaultCurrent={values.current_episode ?? "0"}
+            defaultTotal={values.total_episodes ?? ""}
+            currentInvalid={invalid("current_episode")}
+            totalInvalid={invalid("total_episodes")}
+            describedBy="episodes-hint"
+          />
+          <FieldError errors={errorsFor("current_episode")} />
+          <FieldError errors={errorsFor("total_episodes")} />
         </Field>
 
-        <NumberField
-          name="current_episode"
-          label="Current episode"
-          min={0}
-          defaultValue={values.current_episode ?? "0"}
-          invalid={invalid("current_episode")}
-          errors={errorsFor("current_episode")}
-        />
-        <NumberField
-          name="total_episodes"
-          label="Total episodes"
-          min={1}
-          defaultValue={values.total_episodes}
-          invalid={invalid("total_episodes")}
-          errors={errorsFor("total_episodes")}
-          hint="Leave empty if unknown or ongoing."
-        />
         <NumberField
           name="season"
           label="Season"
@@ -267,12 +279,44 @@ export function EntryForm({
           invalid={invalid("rewatch_count")}
           errors={errorsFor("rewatch_count")}
         />
+
+        <Field data-invalid={invalid("rating")} className="sm:col-span-2">
+          <div className="flex items-center gap-1.5">
+            <FieldTitle id="rating-label">Rating</FieldTitle>
+            <FieldHint id="rating-hint" label="Rating">
+              Out of 10. Tap your rating again to clear it.
+            </FieldHint>
+          </div>
+          <ToggleChoice
+            name="rating"
+            labelledBy="rating-label"
+            describedBy="rating-hint"
+            allowDeselect
+            options={Array.from({ length: 10 }, (_, i) => ({
+              value: String(i + 1),
+              label: String(i + 1),
+              ariaLabel: `${i + 1} out of 10`,
+            }))}
+            defaultValue={values.rating ?? ""}
+            invalid={invalid("rating")}
+            // 5 per row on phones (big enough to tap), all 10 in one row from sm up.
+            className="grid grid-cols-5 sm:grid-cols-10"
+            itemClassName="w-full rounded-lg px-0 tabular-nums"
+          />
+          <FieldError errors={errorsFor("rating")} />
+        </Field>
       </FormSection>
 
       <FormSection legend="Dates">
         <Field data-invalid={invalid("start_date")}>
           <FieldLabel htmlFor="start_date">Started</FieldLabel>
-          <Input id="start_date" name="start_date" type="date" defaultValue={values.start_date} />
+          <Input
+            id="start_date"
+            name="start_date"
+            type="date"
+            defaultValue={values.start_date}
+            className={DATE_INPUT}
+          />
           <FieldError errors={errorsFor("start_date")} />
         </Field>
         <Field data-invalid={invalid("finish_date")}>
@@ -284,6 +328,7 @@ export function EntryForm({
             type="date"
             defaultValue={values.finish_date}
             aria-invalid={invalid("finish_date")}
+            className={DATE_INPUT}
           />
           <FieldError errors={errorsFor("finish_date")} />
         </Field>
@@ -298,6 +343,7 @@ export function EntryForm({
             maxLength={ENTRY_LIMITS.platform}
             defaultValue={values.platform}
             placeholder="e.g. Netflix, Crunchyroll"
+            className="h-11 sm-fine:h-9"
           />
           <FieldError errors={errorsFor("platform")} />
         </Field>
@@ -306,17 +352,15 @@ export function EntryForm({
           <div className="flex items-center gap-1.5">
             <FieldLabel htmlFor="tags">Tags</FieldLabel>
             <FieldHint id="tags-hint" label="Tags">
-              Separate tags with commas. Up to {ENTRY_LIMITS.tags} tags, {ENTRY_LIMITS.tagLength}{" "}
-              characters each.
+              Press Enter or comma to add a tag. Up to {ENTRY_LIMITS.tags} tags,{" "}
+              {ENTRY_LIMITS.tagLength} characters each.
             </FieldHint>
           </div>
-          <Input
-            id="tags"
-            name="tags"
+          <TagInput
             defaultValue={values.tags}
-            placeholder="isekai, comfort"
-            aria-invalid={invalid("tags")}
-            aria-describedby="tags-hint"
+            suggestions={tagSuggestions}
+            invalid={invalid("tags")}
+            describedBy="tags-hint"
           />
           <FieldError errors={errorsFor("tags")} />
         </Field>
@@ -347,17 +391,25 @@ export function EntryForm({
   );
 
   // Secondary action (Delete) on the left, Cancel + primary on the right, primary last (the usual
-  // dialog order). Phones: Save fills the remaining width. `form={formId}` keeps Save working
+  // dialog order). Phones: Cancel and Save share the remaining width equally (outline Cancel so the
+  // wide button still reads as a button). `form={formId}` keeps Save working
   // when it is rendered outside the <form> (in the dialog footer).
+  // The form-level line, unless it only repeats a message already shown under a field.
+  const error = state.error;
+  const formError =
+    error && !Object.values(state.fieldErrors ?? {}).some((messages) => messages?.includes(error))
+      ? error
+      : undefined;
+
   const actions = (
     <div className={cn("flex items-center gap-2", !dialog && "border-t pt-4")}>
       {secondaryAction}
       <div className="ml-auto flex flex-1 items-center justify-end gap-2 sm:flex-none">
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="lg"
-          className="h-11 sm:h-9"
+          className="h-11 flex-1 sm:flex-none sm-fine:h-9"
           onClick={cancel}
           disabled={pending}
         >
@@ -368,7 +420,7 @@ export function EntryForm({
           form={formId}
           variant="highlight"
           size="lg"
-          className="h-11 flex-1 sm:h-9 sm:flex-none"
+          className="h-11 flex-1 sm:flex-none sm-fine:h-9"
           loading={pending || resizing}
           loadingText={resizing ? "Preparing image" : copy.pending}
         >
@@ -395,26 +447,46 @@ export function EntryForm({
             placeholder="e.g. Frieren: Beyond Journey's End"
             aria-invalid={invalid("title")}
             autoFocus={!initialValues.title}
+            className="h-11 sm-fine:h-9"
           />
           <FieldError errors={errorsFor("title")} />
         </Field>
 
         <Field data-invalid={invalid("category_id")}>
-          <FieldLabel htmlFor="category_id">Category</FieldLabel>
-          <NativeSelect
-            id="category_id"
-            name="category_id"
-            required
-            defaultValue={values.category_id ?? categories[0]?.id}
-            aria-invalid={invalid("category_id")}
-            className="w-full"
-          >
-            {categories.map((category) => (
-              <NativeSelectOption key={category.id} value={category.id}>
-                {category.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          {/* Up to 6 categories: one-tap chips. More than that: a dropdown. */}
+          {categories.length <= CATEGORY_CHIP_LIMIT ? (
+            <>
+              <FieldTitle id="category-label">Category</FieldTitle>
+              <ToggleChoice
+                name="category_id"
+                labelledBy="category-label"
+                options={categories.map((category) => ({
+                  value: category.id,
+                  label: category.name,
+                }))}
+                defaultValue={values.category_id ?? categories[0]?.id}
+                invalid={invalid("category_id")}
+              />
+            </>
+          ) : (
+            <>
+              <FieldLabel htmlFor="category_id">Category</FieldLabel>
+              <NativeSelect
+                id="category_id"
+                name="category_id"
+                required
+                defaultValue={values.category_id ?? categories[0]?.id}
+                aria-invalid={invalid("category_id")}
+                className="w-full"
+              >
+                {categories.map((category) => (
+                  <NativeSelectOption key={category.id} value={category.id}>
+                    {category.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </>
+          )}
           <FieldError errors={errorsFor("category_id")} />
         </Field>
 
@@ -456,10 +528,12 @@ export function EntryForm({
           </>
         )}
 
-        {/* Form-level error (e.g. "Please fix the highlighted fields", or a database message). */}
-        {state.error && (
+        {/* Form-level error: a summary ("Title and Rating need fixing.") or a database message. Hidden
+            when it only repeats a message already shown under a field ("Title is required."); the
+            toast still says it. */}
+        {formError && (
           <p role="alert" className="text-sm text-destructive">
-            {state.error}
+            {formError}
           </p>
         )}
 
@@ -494,7 +568,8 @@ function FormSection({ legend, children }: { legend: string; children: React.Rea
       >
         {legend}
       </FieldLegend>
-      <div className="grid gap-5 sm:grid-cols-2">{children}</div>
+      {/* minmax(0,1fr): the column may shrink below its widest child instead of overflowing. */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2">{children}</div>
     </FieldSet>
   );
 }
@@ -535,6 +610,7 @@ function NumberField({
         step={1}
         defaultValue={defaultValue}
         aria-invalid={invalid}
+        className="h-11 sm-fine:h-9"
         aria-describedby={hint ? `${name}-hint` : undefined}
       />
       <FieldError errors={errors} />

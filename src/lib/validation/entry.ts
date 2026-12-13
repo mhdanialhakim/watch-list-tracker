@@ -172,6 +172,30 @@ export type EntryFormState = {
   success?: { title: string };
 };
 
+/**
+ * Each field as the form names it, in the form's order, for summarizeFieldErrors() in
+ * @/lib/form-errors. A Record: adding a field to the schema without a label here fails the build.
+ */
+export const ENTRY_FIELD_LABELS: Record<keyof NonNullable<EntryFormState["fieldErrors"]>, string> =
+  {
+    title: "Title",
+    category_id: "Category",
+    cover_file: "Cover",
+    cover_image_url: "Image link",
+    status: "Status",
+    current_episode: "Episodes",
+    total_episodes: "Episodes",
+    season: "Season",
+    rewatch_count: "Times rewatched",
+    rating: "Rating",
+    start_date: "Start date",
+    finish_date: "Finish date",
+    platform: "Platform",
+    tags: "Tags",
+    notes: "Notes",
+    is_favorite: "Favorite",
+  };
+
 // ---- +1 episode ------------------------------------------------------------------------------------
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;

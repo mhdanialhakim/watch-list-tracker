@@ -73,14 +73,15 @@ set with `color-scheme: dark` (so native date pickers, selects and scrollbars ar
 are semantic tokens; use token classes (`bg-primary`, `text-muted-foreground`, `bg-highlight`),
 never raw hex values in components. Add a token in `globals.css` if one is missing.
 
-- Midnight Navy `#102C40`: `background`. Surfaces are lighter navy (`card`/`popover` `#163A54`,
-  `secondary`/`accent` `#1E4562`), `navy-deep` `#0A1F2E` for overlays and the page bottom.
+- Midnight Navy `#0B2132`: `background`. Surfaces are lighter navy (`card`/`popover` `#112D44`,
+  `secondary`/`accent` `#183A55`), `navy-deep` `#061826` for overlays and the page bottom.
 - Cloud White `#F7FAFC`: `foreground` (text) and `primary` (default solid buttons, navy text).
   `muted-foreground` `#A9BCCB` for secondary text. Borders are white at 10–16%.
-- Electric Lime `#DBFF00`: `highlight`. For CTAs (`<Button variant="highlight">`), "watching"
-  badges, active states, progress fills and the focus `ring`. Lime text on navy is readable
-  (12.6:1), but never use lime for body text, errors/warnings, faded or disabled states, or on top
-  of images, and keep it sparing so it still means "act here".
+- Icy Blue `#97C1E6`: `highlight`. For CTAs (`<Button variant="highlight">`), "watching"
+  badges, active states, progress fills and the focus `ring`. Icy-blue text on navy is readable
+  (8.7:1, 6.2:1 on `secondary`), but never use it for body text, errors/warnings, faded or disabled
+  states, or on top of images, and keep it sparing so it still means "act here". It is about as
+  bright as `muted-foreground`, so never mark an active state with icy-blue text alone: add a fill.
 - Contrast must meet WCAG AA (4.5:1 for text). Check new color pairs before using them.
 
 Glass surfaces (utilities in `globals.css`):
@@ -95,7 +96,12 @@ Glass surfaces (utilities in `globals.css`):
 Buttons (`src/components/ui/button.tsx`): interaction states are defined once in the variants,
 never per page. Solid variants (default, highlight) get darker on hover and darker still on
 press; translucent ones (outline, secondary, ghost, destructive tint) get a stronger overlay instead (darker is
-invisible on navy). 150ms transitions, a lime `focus-visible` ring, no motion under reduced motion.
+invisible on navy). 150ms transitions, an icy-blue `focus-visible` ring, no motion under reduced motion.
+
+Mobile: phones (< `sm`) get a fixed bottom tab bar (`src/components/app-nav.tsx`) and a slim header;
+`main` pads its bottom to clear it. Touch targets are 44px on any touch screen: write `h-11 sm-fine:h-8`
+(`sm-fine:` = 640px+ with a mouse, defined in `globals.css`); keep `sm:` for layout only. The root
+`viewport` sets `viewport-fit=cover`, so fixed edges must pad by `env(safe-area-inset-*)`.
 
 Loading: pass `loading={pending}` and `loadingText="Saving"` to `Button` (spinner, disabled,
 `aria-busy`, same width, screen-reader text). Never swap the label for "Saving…" text.

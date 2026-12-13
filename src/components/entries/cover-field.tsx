@@ -206,7 +206,7 @@ export function CoverField({ initialUrl, fileErrors, urlErrors, onBusyChange }: 
               <AttachmentAction
                 aria-label="Remove cover"
                 size="icon"
-                className="size-11 sm:size-8"
+                className="size-11 sm-fine:size-8"
                 onClick={removeImage}
               >
                 <XIcon />
@@ -221,7 +221,7 @@ export function CoverField({ initialUrl, fileErrors, urlErrors, onBusyChange }: 
           type="button"
           variant="ghost"
           size="sm"
-          className="self-start text-muted-foreground"
+          className="h-11 self-start text-muted-foreground sm-fine:h-7"
           onClick={() => setShowUrl(true)}
         >
           <Link2Icon data-icon="inline-start" />

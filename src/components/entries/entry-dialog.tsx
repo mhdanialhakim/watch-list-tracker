@@ -86,8 +86,10 @@ export function EntryDialog({ title, children }: { title: string; children: Reac
             {/* The only scrolling part. overscroll-contain stops the page behind from scrolling.
               `relative` contains absolutely positioned children (e.g. sr-only hint text): without
               it they attach to the fixed dialog box, overflow it, and focus changes scroll the
-              whole dialog out of place. The box itself uses overflow-clip, which can't scroll. */}
-            <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:px-6">
+              whole dialog out of place. The box itself uses overflow-clip, which can't scroll.
+              overflow-x-hidden: with overflow-y auto, browsers make x scrollable too, so 1px of
+              overflow would let you drag the sheet sideways on a phone. */}
+            <div className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain p-4 sm:px-6">
               {children}
             </div>
             {/* Footer: a solid row below the scroll area (filled by the form through a portal;

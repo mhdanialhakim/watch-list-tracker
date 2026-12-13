@@ -49,24 +49,23 @@ export function EntryCardSkeleton() {
 
 export function DashboardSkeleton() {
   return (
-    <LoadingRegion label="Loading your entries…" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between">
-        <Skeleton className="h-6 w-28" />
-        <Skeleton className="h-4 w-16" />
+    <LoadingRegion label="Loading your watch list…" className="flex flex-col gap-6">
+      {/* Toolbar: search, then Filters + Sort (side by side from sm up). */}
+      <div className="flex flex-wrap gap-2">
+        <Skeleton className="h-11 w-full rounded-lg sm:w-auto sm:flex-1 sm-fine:h-9" />
+        <Skeleton className="h-11 flex-1 rounded-lg sm:w-24 sm:flex-none sm-fine:h-9" />
+        <Skeleton className="h-11 flex-1 rounded-lg sm:w-36 sm:flex-none sm-fine:h-9" />
       </div>
-      {/* Filters panel */}
-      <div className="flex flex-col gap-3 rounded-xl glass p-3">
-        <Skeleton className="h-8 w-full" />
-        <div className="flex flex-wrap gap-2">
-          <Skeleton className="h-8 w-28" />
-          <Skeleton className="h-8 w-28" />
-          <Skeleton className="h-8 w-24" />
+      <div className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between">
+          <Skeleton className="h-6 w-28" />
+          <Skeleton className="h-4 w-16" />
         </div>
-      </div>
-      <div className="flex flex-col gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <EntryCardSkeleton key={i} />
-        ))}
+        <div className="flex flex-col gap-2">
+          {[0, 1, 2, 3].map((i) => (
+            <EntryCardSkeleton key={i} />
+          ))}
+        </div>
       </div>
     </LoadingRegion>
   );

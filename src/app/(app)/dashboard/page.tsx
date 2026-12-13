@@ -6,7 +6,12 @@ import { DashboardSkeleton } from "@/components/skeletons";
 import { DashboardFilters } from "@/components/entries/dashboard-filters";
 import { EntryCard, type EntryCardData } from "@/components/entries/entry-card";
 import { buttonVariants } from "@/components/ui/button";
-import { ENTRY_CARD_COLUMNS, getCategoryOptions, requirePageUser } from "@/lib/entries/queries";
+import {
+  ENTRY_CARD_COLUMNS,
+  getCategoryOptions,
+  requirePageUser,
+  uniqueTags,
+} from "@/lib/entries/queries";
 import {
   escapeLike,
   hasActiveFilters,
@@ -90,7 +95,7 @@ async function DashboardContent({
       "[db] DashboardContent:",
       entriesResult.error ?? continueResult.error ?? tagsResult.error,
     );
-    throw new Error("Could not load your entries."); // -> (app)/error.tsx
+    throw new Error("Could not load your watch list."); // -> (app)/error.tsx
   }
 
   const entries: EntryCardData[] = entriesResult.data;
@@ -106,42 +111,49 @@ async function DashboardContent({
           Add the anime, movie or show you&apos;re watching right now. You only need a title.
         </p>
         <Link href="/entries/new" className={buttonVariants({ variant: "highlight", size: "lg" })}>
-          Add your first entry
+          Add your first title
         </Link>
       </div>
     );
   }
 
+  // The search/filter toolbar sits at the TOP, above "Continue watching". Filtering hides that
+  // section; with the toolbar above it, nothing jumps under your pointer when the first filter applies.
   return (
-    <div className="flex flex-col gap-10">
-      {continueWatching.length > 0 && (
-        <section className="flex flex-col gap-3" aria-labelledby="continue-heading">
-          <h2 id="continue-heading" className="text-lg font-medium">
-            Continue watching
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {continueWatching.map((entry) => (
-              <EntryCard key={entry.id} entry={entry} />
-            ))}
-          </ul>
-        </section>
-      )}
+    <DashboardFilters
+      filters={filters}
+      categories={categories}
+      tags={tags}
+      resultCount={entries.length}
+    >
+      <div className="flex flex-col gap-10">
+        {continueWatching.length > 0 && (
+          <section className="flex flex-col gap-3" aria-labelledby="continue-heading">
+            <h2 id="continue-heading" className="text-lg font-medium">
+              Continue watching
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {continueWatching.map((entry) => (
+                <EntryCard key={entry.id} entry={entry} />
+              ))}
+            </ul>
+          </section>
+        )}
 
-      <section className="flex flex-col gap-3" aria-labelledby="all-heading">
-        <div className="flex items-baseline justify-between">
-          <h2 id="all-heading" className="text-lg font-medium">
-            {filtering ? "Results" : "All entries"}
-          </h2>
-          <span className="text-sm text-muted-foreground" aria-live="polite">
-            {entries.length} {entries.length === 1 ? "entry" : "entries"}
-          </span>
-        </div>
+        <section className="flex flex-col gap-3" aria-labelledby="all-heading">
+          <div className="flex items-baseline justify-between">
+            <h2 id="all-heading" className="text-lg font-medium">
+              {filtering ? "Results" : "Watch list"}
+            </h2>
+            <span className="text-sm text-muted-foreground" aria-live="polite">
+              {entries.length} {entries.length === 1 ? "title" : "titles"}
+            </span>
+          </div>
 
-        <DashboardFilters filters={filters} categories={categories} tags={tags}>
           {entries.length === 0 ? (
             // Empty state for a search/filter with no matches.
             <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 text-center">
-              <p className="text-muted-foreground">No entries match these filters.</p>
+              <p className="text-muted-foreground">Nothing matches these filters.</p>
               <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
                 Clear filters
               </Link>
@@ -153,18 +165,8 @@ async function DashboardContent({
               ))}
             </ul>
           )}
-        </DashboardFilters>
-      </section>
-    </div>
+        </section>
+      </div>
+    </DashboardFilters>
   );
-}
-
-/** All tags across entries, de-duplicated case-insensitively, sorted A–Z. */
-function uniqueTags(tagLists: string[][]) {
-  const byKey = new Map<string, string>();
-  for (const tag of tagLists.flat()) {
-    const key = tag.toLowerCase();
-    if (!byKey.has(key)) byKey.set(key, tag);
-  }
-  return [...byKey.values()].sort((a, b) => a.localeCompare(b));
 }

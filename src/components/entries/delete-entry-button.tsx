@@ -32,10 +32,10 @@ export function DeleteEntryButton({ id, title }: { id: string; title: string }) 
       const result = await deleteEntry(id);
       setOpen(false);
       if (!result.ok) {
-        notify.error("Couldn't delete entry", result.error);
+        notify.error("Couldn't remove it", result.error);
         return;
       }
-      notify.success("Entry deleted", `“${result.title}” was removed from your list.`);
+      notify.success("Removed from your watch list", `“${result.title}” was deleted.`);
       // Same as after a save: close the dialog, or leave the (now empty) full page.
       if (dialog) dialog.close();
       else router.replace("/dashboard");
@@ -52,7 +52,7 @@ export function DeleteEntryButton({ id, title }: { id: string; title: string }) 
               type="button"
               variant="ghost"
               size="lg"
-              className="h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm:h-9"
+              className="h-11 min-w-11 text-destructive hover:bg-destructive/10 hover:text-destructive sm-fine:h-9"
             />
           }
         >
@@ -61,7 +61,7 @@ export function DeleteEntryButton({ id, title }: { id: string; title: string }) 
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete this entry?</AlertDialogTitle>
+            <AlertDialogTitle>Remove from your watch list?</AlertDialogTitle>
             <AlertDialogDescription>
               &ldquo;{title}&rdquo; will be permanently deleted. This can&apos;t be undone.
             </AlertDialogDescription>

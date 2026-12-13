@@ -29,12 +29,14 @@ import {
 } from "@/lib/covers/server";
 import { coverPathFromUrl } from "@/lib/covers/shared";
 import { toFriendlyDbError } from "@/lib/db-errors";
+import { summarizeFieldErrors } from "@/lib/form-errors";
 import { createClient } from "@/lib/supabase/server";
 import {
   ENTRY_FIELDS,
   entryIdSchema,
   entrySchema,
   incrementEpisodeSchema,
+  ENTRY_FIELD_LABELS,
   type EntryFormState,
   type EntryFormValues,
 } from "@/lib/validation/entry";
@@ -67,9 +69,10 @@ function parseEntryForm(formData: FormData) {
   const values = readEntryForm(formData);
   const parsed = entrySchema.safeParse(values);
   if (!parsed.success) {
+    const fieldErrors = z.flattenError(parsed.error).fieldErrors;
     const state: EntryFormState = {
-      error: "Please fix the highlighted fields.",
-      fieldErrors: z.flattenError(parsed.error).fieldErrors,
+      error: summarizeFieldErrors(fieldErrors, ENTRY_FIELD_LABELS),
+      fieldErrors,
       values,
     };
     return { ok: false as const, state };
@@ -95,7 +98,7 @@ async function parseCover(formData: FormData, values: EntryFormValues) {
   const result = await readCoverFile(formData.get("cover_file"));
   if (result.ok) return { ok: true as const, cover: result.cover };
   const state: EntryFormState = {
-    error: "Please fix the highlighted fields.",
+    error: result.error, // the only problem, so its own message ("Cover image must be 2 MB or smaller.")
     fieldErrors: { cover_file: [result.error] },
     values,
   };
@@ -149,7 +152,7 @@ export async function updateEntry(
 ): Promise<EntryFormState> {
   const { supabase, user } = await requireUser();
 
-  if (!entryIdSchema.safeParse(id).success) return { error: "Entry not found." };
+  if (!entryIdSchema.safeParse(id).success) return { error: "Title not found." };
   const form = parseEntryForm(formData);
   if (!form.ok) return form.state;
   const coverResult = await parseCover(formData, form.values);
@@ -176,7 +179,7 @@ export async function updateEntry(
     if (uploadedPath) await removeCoverPath(supabase, uploadedPath); // undo the upload
     if (error) return dbErrorState(error, "updateEntry", form.values);
     // 0 rows: deleted in the meantime, or not yours (RLS hides it). Same message either way.
-    return { error: "Entry not found. It may have been deleted." };
+    return { error: "Title not found. It may have been deleted." };
   }
 
   // The row now points at the right cover, so it's safe to delete the old file(s).
@@ -199,7 +202,7 @@ export async function updateEntry(
 export async function deleteEntry(id: string): Promise<DeleteResult> {
   const { supabase, user } = await requireUser();
 
-  if (!entryIdSchema.safeParse(id).success) return { ok: false, error: "Entry not found." };
+  if (!entryIdSchema.safeParse(id).success) return { ok: false, error: "Title not found." };
 
   const { data, error } = await supabase
     .from("watch_entries")
@@ -207,7 +210,7 @@ export async function deleteEntry(id: string): Promise<DeleteResult> {
     .eq("id", id)
     .select("id, title");
   if (error) return { ok: false, error: toFriendlyDbError(error, "deleteEntry").message };
-  if (data.length === 0) return { ok: false, error: "Entry not found. It may already be deleted." };
+  if (data.length === 0) return { ok: false, error: "Title not found. It may already be deleted." };
 
   // Row is gone; now remove its cover file(s). Best effort (failure only leaves an unused file).
   await removeEntryCovers(supabase, user.id, id);
@@ -255,7 +258,7 @@ export async function incrementEpisode(input: {
   if (data.length === 0) {
     // Someone (another tab, a double-click) changed it first, or it no longer exists.
     refresh();
-    return { ok: false, error: "This entry was changed elsewhere. Showing the latest." };
+    return { ok: false, error: "This title was changed elsewhere. Showing the latest." };
   }
 
   refresh(); // re-render the current page (e.g. the dashboard) with the new number

@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
  * - Solid variants (default, highlight): hover a bit darker, press darker still.
  * - Dark/translucent variants (outline, secondary, ghost, destructive): "darker" is invisible on navy, so they
  *   get a light overlay on hover and a stronger one on press, plus a tiny scale on press.
- * - All: 150ms colour/filter transition and a lime focus-visible ring for keyboard users.
+ * - All: 150ms colour/filter transition and an icy-blue focus-visible ring for keyboard users.
  */
 const buttonVariants = cva(
   "group/button relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,filter,scale] duration-150 ease-out outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50 aria-busy:opacity-100 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/40 motion-reduce:transition-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -18,9 +18,13 @@ const buttonVariants = cva(
       variant: {
         // Cloud White with navy text: the default solid button.
         default: "bg-primary text-primary-foreground hover:brightness-90 active:brightness-80",
-        // Brand CTA: Electric Lime background with navy text.
+        // Brand CTA: Icy Blue background with navy text.
         highlight:
           "bg-highlight text-highlight-foreground hover:brightness-90 active:brightness-80",
+        // Icy blue tint + icy-blue border: a secondary "act here" (e.g. +1 on cards). Lighter than the solid
+        // CTA so a list of cards isn't a wall of icy-blue. Tints stay at 15% or less so the text keeps 4.5:1+ (5.4:1 pressed, on card navy).
+        "highlight-soft":
+          "border-highlight/35 bg-highlight/10 text-highlight hover:border-highlight/60 hover:bg-highlight/14 active:scale-[0.98] active:bg-highlight/15",
         outline:
           "border-input bg-foreground/5 hover:border-foreground/25 hover:bg-foreground/10 active:scale-[0.98] active:bg-foreground/15 aria-expanded:bg-foreground/10",
         secondary:

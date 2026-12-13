@@ -146,7 +146,7 @@ export async function moveEntriesAndDeleteCategory(input: {
       case "22023": // raised by the function: same source and target
         return { ok: false, error: "Choose a different category." };
       case FOREIGN_KEY_VIOLATION: // an entry was added mid-way; everything was rolled back
-        return { ok: false, error: "An entry was just added to this category. Please try again." };
+        return { ok: false, error: "A title was just added to this category. Please try again." };
       default:
         return {
           ok: false,

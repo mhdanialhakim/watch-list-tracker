@@ -44,10 +44,15 @@ export function CategoryRow({ category, otherCategories }: CategoryRowProps) {
           <div className="flex min-w-0 flex-1 items-baseline gap-2">
             <span className="truncate font-medium">{category.name}</span>
             <span className="text-sm text-muted-foreground">
-              {category.entryCount} {category.entryCount === 1 ? "entry" : "entries"}
+              {category.entryCount} {category.entryCount === 1 ? "title" : "titles"}
             </span>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setEditing(true)}
+            className="h-11 px-3 sm:px-2.5 sm-fine:h-7"
+          >
             Rename
           </Button>
           <DeleteCategoryDialog category={category} otherCategories={otherCategories} />
@@ -81,11 +86,25 @@ function RenameForm({ category, onDone }: { category: CategoryRowData; onDone: (
           defaultValue={state.value ?? category.name}
           aria-invalid={Boolean(state.error)}
           autoFocus
+          className="h-11 sm-fine:h-8"
         />
-        <Button type="submit" size="sm" loading={pending} loadingText="Saving">
+        <Button
+          type="submit"
+          size="sm"
+          loading={pending}
+          loadingText="Saving"
+          className="h-11 px-3 sm:px-2.5 sm-fine:h-7"
+        >
           Save
         </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={onDone} disabled={pending}>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={onDone}
+          disabled={pending}
+          className="h-11 px-3 sm:px-2.5 sm-fine:h-7"
+        >
           Cancel
         </Button>
       </div>
@@ -146,7 +165,11 @@ function DeleteCategoryDialog({ category, otherCategories }: CategoryRowProps) {
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
+      <AlertDialogTrigger
+        render={
+          <Button variant="destructive" size="sm" className="h-11 px-3 sm:px-2.5 sm-fine:h-7" />
+        }
+      >
         Delete
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -155,25 +178,25 @@ function DeleteCategoryDialog({ category, otherCategories }: CategoryRowProps) {
             <AlertDialogTitle>Delete &ldquo;{category.name}&rdquo;?</AlertDialogTitle>
             <AlertDialogDescription>
               {category.entryCount > 0
-                ? "It still has entries, so you'll be asked where to move them first."
+                ? "It still has titles, so you'll be asked where to move them first."
                 : "This category is empty. This can't be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
         ) : (
           <AlertDialogHeader>
-            <AlertDialogTitle>Move entries first</AlertDialogTitle>
+            <AlertDialogTitle>Move its titles first</AlertDialogTitle>
             <AlertDialogDescription>
-              &ldquo;{category.name}&rdquo; still has entries, so it can&apos;t be deleted yet.
+              &ldquo;{category.name}&rdquo; still has titles, so it can&apos;t be deleted yet.
               {otherCategories.length > 0
                 ? " Choose where to move them. Moving and deleting happen together: if anything fails, nothing changes."
-                : " Create another category first, then move its entries there."}
+                : " Create another category first, then move its titles there."}
             </AlertDialogDescription>
           </AlertDialogHeader>
         )}
 
         {step === "move" && otherCategories.length > 0 && (
           <NativeSelect
-            aria-label="Move entries to"
+            aria-label="Move titles to"
             value={targetId}
             onChange={(e) => setTargetId(e.target.value)}
             className="w-full"
@@ -209,7 +232,7 @@ function DeleteCategoryDialog({ category, otherCategories }: CategoryRowProps) {
                 variant="destructive"
                 onClick={moveAndDelete}
                 loading={pending}
-                loadingText="Moving entries and deleting"
+                loadingText="Moving titles and deleting"
                 disabled={!targetId}
               >
                 Move & delete

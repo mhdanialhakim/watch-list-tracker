@@ -42,7 +42,7 @@ export function FieldHint({
                 if (pointerType.current !== "mouse") setOpen((wasOpen) => !wasOpen);
               }}
               // 16px icon, 40px+ invisible hit area (the ::after) for fingers.
-              className="relative inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none after:absolute after:-inset-2.5 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 data-[popup-open]:text-foreground"
+              className="relative inline-flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors outline-none after:absolute after:-inset-3 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/60 data-[popup-open]:text-foreground"
             />
           }
         >

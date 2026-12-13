@@ -31,10 +31,17 @@ export function CreateCategoryForm() {
             key={state.value ?? ""}
             defaultValue={state.value}
             aria-invalid={Boolean(state.error)}
+            className="h-11 sm-fine:h-8"
           />
           <FieldError errors={state.error ? [{ message: state.error }] : undefined} />
         </Field>
-        <Button type="submit" variant="highlight" loading={pending} loadingText="Adding">
+        <Button
+          type="submit"
+          variant="highlight"
+          loading={pending}
+          loadingText="Adding"
+          className="h-11 sm-fine:h-8"
+        >
           Add
         </Button>
       </form>

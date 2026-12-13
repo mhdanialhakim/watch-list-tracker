@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/*
+ * sm-fine: = 640px+ AND a precise pointer (mouse / trackpad). Use it for SIZE overrides of touch
+ * targets (`h-11 sm-fine:h-9`), never for layout (that stays `sm:`). A touch tablet then gets the
+ * desktop layout with 44px controls; phones get 44px anyway.
+ */
+@custom-variant sm-fine (@media (width >= 40rem) and (pointer: fine));
 
 @theme inline {
   --color-background: var(--background);
@@ -54,50 +60,52 @@
 /*
  * Dark only. <html> always carries class="dark" (so shadcn's dark: tweaks apply) and the tokens
  * below are the only set. Brand palette:
- *   Midnight Navy  #102C40  base background family (lighter/darker navy for surfaces)
+ *   Midnight Navy  #0B2132  base background family (lighter/darker navy for surfaces)
  *   Cloud White    #F7FAFC  main text and default (solid) buttons
- *   Electric Lime  #DBFF00  highlight: CTAs, badges, active states, focus ring, progress fills.
- *                           Readable as text on navy (12.6:1), but never for body text,
- *                           errors, faded/disabled states, or on top of images.
- * Contrast on the base navy: foreground 13.9:1, muted-foreground 7.4:1 (about 5.4:1 on cards).
+ *   Icy Blue       #97C1E6  highlight: CTAs, badges, active states, focus ring, progress fills.
+ *                           Readable as text on navy (8.7:1; 6.2:1 on secondary), but never
+ *                           for body text, errors, faded/disabled states, or on top of images.
+ *                           It is about as bright as muted-foreground, so an active state
+ *                           must not rely on icy-blue TEXT alone: pair it with a fill.
+ * Contrast on the base navy: foreground 15.7:1, muted-foreground 8.4:1 (7.2:1 on cards).
  */
 :root {
   color-scheme: dark;
-  --navy-deep: #0a1f2e;
-  --background: #102c40;
+  --navy-deep: #061826;
+  --background: #0b2132;
   --foreground: #f7fafc;
-  --card: #163a54;
+  --card: #112d44;
   --card-foreground: #f7fafc;
-  --popover: #163a54;
+  --popover: #112d44;
   --popover-foreground: #f7fafc;
   --primary: #f7fafc;
-  --primary-foreground: #102c40;
-  --secondary: #1e4562;
+  --primary-foreground: #0b2132;
+  --secondary: #183a55;
   --secondary-foreground: #f7fafc;
-  --muted: #1a405c;
+  --muted: #143350;
   --muted-foreground: #a9bccb;
-  --accent: #1e4562;
+  --accent: #183a55;
   --accent-foreground: #f7fafc;
-  --highlight: #dbff00;
-  --highlight-foreground: #102c40;
+  --highlight: #97c1e6;
+  --highlight-foreground: #0b2132;
   --destructive: #ff6b6b;
   --border: rgb(247 250 252 / 0.12);
   --input: rgb(247 250 252 / 0.16);
-  --ring: #dbff00;
-  --chart-1: #dbff00;
+  --ring: #97c1e6;
+  --chart-1: #97c1e6;
   --chart-2: #a9bccb;
   --chart-3: #6f8ca3;
   --chart-4: #3f6582;
-  --chart-5: #1e4562;
+  --chart-5: #183a55;
   --radius: 0.625rem;
-  --sidebar: #163a54;
+  --sidebar: #112d44;
   --sidebar-foreground: #f7fafc;
-  --sidebar-primary: #dbff00;
-  --sidebar-primary-foreground: #102c40;
-  --sidebar-accent: #1e4562;
+  --sidebar-primary: #97c1e6;
+  --sidebar-primary-foreground: #0b2132;
+  --sidebar-accent: #183a55;
   --sidebar-accent-foreground: #f7fafc;
   --sidebar-border: rgb(247 250 252 / 0.12);
-  --sidebar-ring: #dbff00;
+  --sidebar-ring: #97c1e6;
   /* Glass: translucent surface colour, thin light border, soft shadow. */
   --glass-bg: color-mix(in oklab, var(--card) 62%, transparent);
   /* Floating layers (dialogs, toasts) sit over busy content, so they're more opaque. */
@@ -220,7 +228,7 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(60rem 40rem at 0% 0%, rgb(219 255 0 / 0.06), transparent 60%),
+      radial-gradient(60rem 40rem at 0% 0%, rgb(151 193 230 / 0.06), transparent 60%),
       radial-gradient(50rem 40rem at 100% 100%, rgb(64 160 190 / 0.14), transparent 60%),
       linear-gradient(180deg, var(--background), var(--navy-deep));
   }
@@ -230,5 +238,16 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/*
+ * Toasts vs the phone tab bar. Sonner switches to its mobile offset (set in sonner.tsx) below
+ * 600px, but the bottom tab bar shows below 640px (Tailwind's `sm`). In between, lift toasts above
+ * the bar too. Sonner sets the offset as an inline variable, so this needs !important.
+ */
+@media (min-width: 600px) and (max-width: 639.98px) {
+  [data-sonner-toaster][data-y-position="bottom"] {
+    --offset-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
   }
 }

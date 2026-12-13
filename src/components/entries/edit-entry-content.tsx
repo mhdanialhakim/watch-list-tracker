@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { updateEntry } from "@/lib/entries/actions";
-import { getCategoryOptions, requirePageUser } from "@/lib/entries/queries";
+import { getCategoryOptions, getTagOptions, requirePageUser } from "@/lib/entries/queries";
 import { entryIdSchema, type EntryFormValues } from "@/lib/validation/entry";
 import type { Database } from "@/types/database";
 
@@ -9,7 +9,7 @@ import { DeleteEntryButton } from "./delete-entry-button";
 import { EntryForm } from "./entry-form";
 
 /**
- * The "Edit entry" form + delete, with its data. Server Component shared by the full page
+ * The "Edit" form + delete, with its data. Server Component shared by the full page
  * (/entries/[id]/edit) and the intercepted dialog (@modal/(.)entries/[id]/edit).
  * `params` is a Promise; render this inside <Suspense> and it awaits it there.
  */
@@ -19,9 +19,10 @@ export async function EditEntryContent({ params }: { params: Promise<{ id: strin
   if (!entryIdSchema.safeParse(id).success) notFound();
 
   const { supabase } = await requirePageUser();
-  const [{ data: entry, error }, categories] = await Promise.all([
+  const [{ data: entry, error }, categories, tagSuggestions] = await Promise.all([
     supabase.from("watch_entries").select("*").eq("id", id).maybeSingle(),
     getCategoryOptions(supabase),
+    getTagOptions(supabase),
   ]);
 
   if (error) {
@@ -38,6 +39,7 @@ export async function EditEntryContent({ params }: { params: Promise<{ id: strin
       action={updateEntry.bind(null, entry.id)}
       categories={categories}
       initialValues={toFormValues(entry)}
+      tagSuggestions={tagSuggestions}
       secondaryAction={<DeleteEntryButton id={entry.id} title={entry.title} />}
     />
   );

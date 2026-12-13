@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Categories · Watch Tracker" };
 // No proxy change needed for this new route: deny-by-default already protects it.
 export default function CategoriesPage() {
   return (
-    <div className="flex max-w-xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Categories</h1>
       <CreateCategoryForm />
       <Suspense fallback={<CategoriesSkeleton />}>
@@ -45,7 +45,7 @@ async function CategoryList() {
   if (categories.length === 0) {
     return (
       <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-        No categories yet. Add one above to start organizing your entries.
+        No categories yet. Add one above to start organizing your watch list.
       </p>
     );
   }
