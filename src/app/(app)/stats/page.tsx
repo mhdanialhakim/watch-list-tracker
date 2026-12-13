@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { StatsSkeleton } from "@/components/skeletons";
 import { BarList } from "@/components/stats/bar-list";
 import { buttonVariants } from "@/components/ui/button";
 import { requirePageUser } from "@/lib/entries/queries";
@@ -168,7 +169,7 @@ function StatTile({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-xl glass-list p-4">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
       {hint && <dd className="mt-0.5 text-xs text-muted-foreground">{hint}</dd>}
@@ -178,7 +179,7 @@ function StatTile({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border bg-card p-5">
+    <section className="rounded-xl glass-list p-5">
       <h2 className="mb-4 font-medium">{title}</h2>
       {children}
     </section>
@@ -194,21 +195,4 @@ function formatDate(isoDate: string) {
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(y!, m! - 1, d!)));
-}
-
-function StatsSkeleton() {
-  return (
-    <div className="flex animate-pulse flex-col gap-8" aria-busy="true" aria-label="Loading">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="h-24 rounded-xl border bg-card" />
-        ))}
-      </div>
-      <div className="grid gap-6 md:grid-cols-2">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-56 rounded-xl border bg-card" />
-        ))}
-      </div>
-    </div>
-  );
 }

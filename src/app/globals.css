@@ -6,6 +6,7 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-navy-deep: var(--navy-deep);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
@@ -51,81 +52,126 @@
 }
 
 /*
- * Brand palette
- *   Midnight Navy  #102C40  primary: text, default buttons
- *   Cloud White    #F7FAFC  secondary: page background
- *   Electric Lime  #DBFF00  highlight: CTAs and badges, ONLY as a background with navy text
- *                           (lime text on white has ~1.1:1 contrast and is unreadable)
+ * Dark only. <html> always carries class="dark" (so shadcn's dark: tweaks apply) and the tokens
+ * below are the only set. Brand palette:
+ *   Midnight Navy  #102C40  base background family (lighter/darker navy for surfaces)
+ *   Cloud White    #F7FAFC  main text and default (solid) buttons
+ *   Electric Lime  #DBFF00  highlight: CTAs, badges, active states, focus ring, progress fills.
+ *                           Readable as text on navy (12.6:1), but never for body text,
+ *                           errors, faded/disabled states, or on top of images.
+ * Contrast on the base navy: foreground 13.9:1, muted-foreground 7.4:1 (about 5.4:1 on cards).
  */
 :root {
-  --background: #f7fafc;
-  --foreground: #102c40;
-  --card: #ffffff;
-  --card-foreground: #102c40;
-  --popover: #ffffff;
-  --popover-foreground: #102c40;
-  --primary: #102c40;
-  --primary-foreground: #f7fafc;
-  --secondary: #e6edf3;
-  --secondary-foreground: #102c40;
-  --muted: #edf2f7;
-  --muted-foreground: #4a5f70;
-  --accent: #e6edf3;
-  --accent-foreground: #102c40;
+  color-scheme: dark;
+  --navy-deep: #0a1f2e;
+  --background: #102c40;
+  --foreground: #f7fafc;
+  --card: #163a54;
+  --card-foreground: #f7fafc;
+  --popover: #163a54;
+  --popover-foreground: #f7fafc;
+  --primary: #f7fafc;
+  --primary-foreground: #102c40;
+  --secondary: #1e4562;
+  --secondary-foreground: #f7fafc;
+  --muted: #1a405c;
+  --muted-foreground: #a9bccb;
+  --accent: #1e4562;
+  --accent-foreground: #f7fafc;
   --highlight: #dbff00;
   --highlight-foreground: #102c40;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #d9e2ea;
-  --input: #d9e2ea;
-  --ring: #4a6a82;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --destructive: #ff6b6b;
+  --border: rgb(247 250 252 / 0.12);
+  --input: rgb(247 250 252 / 0.16);
+  --ring: #dbff00;
+  --chart-1: #dbff00;
+  --chart-2: #a9bccb;
+  --chart-3: #6f8ca3;
+  --chart-4: #3f6582;
+  --chart-5: #1e4562;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #163a54;
+  --sidebar-foreground: #f7fafc;
+  --sidebar-primary: #dbff00;
+  --sidebar-primary-foreground: #102c40;
+  --sidebar-accent: #1e4562;
+  --sidebar-accent-foreground: #f7fafc;
+  --sidebar-border: rgb(247 250 252 / 0.12);
+  --sidebar-ring: #dbff00;
+  /* Glass: translucent surface colour, thin light border, soft shadow. */
+  --glass-bg: color-mix(in oklab, var(--card) 62%, transparent);
+  --glass-border: rgb(247 250 252 / 0.1);
+  --glass-shadow: 0 8px 24px -12px rgb(3 12 20 / 0.6);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/*
+ * Matte glass surfaces.
+ * - `glass`: always blurred. For the header, dialogs and popovers (few on screen at once).
+ * - `glass-list`: for repeated items (entry/category rows, tiles). Blur only from md up:
+ *   many blurred layers are expensive to repaint while scrolling on phones, and over the calm
+ *   background the unblurred translucent fill looks nearly the same.
+ */
+@utility glass {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+@utility glass-list {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  @media (width >= 48rem) {
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+  }
+}
+
+/* Solid surfaces when the user asks for less transparency (Chromium only so far)... */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--card);
+  }
+  .glass,
+  .glass-list {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* ...or when the browser can't blur at all. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: var(--card);
+  }
+}
+
+/* Skeleton: lighter navy block with a soft light band sweeping across. Static if reduced motion. */
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@utility skeleton-shimmer {
+  background-color: rgb(247 250 252 / 0.09);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(247 250 252 / 0.08) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background-image: none;
+  }
 }
 
 @layer base {
@@ -134,6 +180,21 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /*
+   * Calm background glow so the glass has something to blur. A fixed layer behind all content
+   * (not background-attachment: fixed, which stutters on iOS).
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 40rem at 0% 0%, rgb(219 255 0 / 0.06), transparent 60%),
+      radial-gradient(50rem 40rem at 100% 100%, rgb(64 160 190 / 0.14), transparent 60%),
+      linear-gradient(180deg, var(--background), var(--navy-deep));
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

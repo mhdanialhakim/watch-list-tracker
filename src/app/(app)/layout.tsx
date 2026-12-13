@@ -8,9 +8,14 @@ import { logout } from "@/lib/auth/actions";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b bg-card">
-        <nav className="mx-auto flex w-full max-w-4xl items-center gap-2 px-6 py-3">
-          <Link href="/dashboard" className="mr-auto font-semibold tracking-tight">
+      <header className="sticky top-0 z-40 rounded-none glass">
+        {/* Temporary phone fix until the mobile nav (Milestone 5): the links scroll sideways
+            inside the header instead of making the whole page wider than the screen. */}
+        <nav className="mx-auto flex w-full max-w-4xl [scrollbar-width:none] items-center gap-2 overflow-x-auto px-4 py-3 sm:px-6 [&>*]:shrink-0">
+          <Link
+            href="/dashboard"
+            className="mr-auto pr-2 font-semibold tracking-tight whitespace-nowrap"
+          >
             Watch Tracker
           </Link>
           <Link href="/dashboard" className={buttonVariants({ variant: "ghost" })}>

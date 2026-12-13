@@ -36,7 +36,7 @@ export function CategoryRow({ category, otherCategories }: CategoryRowProps) {
   const [editing, setEditing] = useState(false);
 
   return (
-    <li className="flex items-center gap-3 rounded-xl border bg-card p-3 pl-4">
+    <li className="flex items-center gap-3 rounded-xl glass-list p-3 pl-4">
       {editing ? (
         <RenameForm category={category} onDone={() => setEditing(false)} />
       ) : (
@@ -82,8 +82,8 @@ function RenameForm({ category, onDone }: { category: CategoryRowData; onDone: (
           aria-invalid={Boolean(state.error)}
           autoFocus
         />
-        <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Saving…" : "Save"}
+        <Button type="submit" size="sm" loading={pending} loadingText="Saving">
+          Save
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onDone} disabled={pending}>
           Cancel
@@ -195,13 +195,24 @@ function DeleteCategoryDialog({ category, otherCategories }: CategoryRowProps) {
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
           {step === "confirm" ? (
-            <Button variant="destructive" onClick={tryDelete} disabled={pending}>
-              {pending ? "Deleting…" : "Delete"}
+            <Button
+              variant="destructive"
+              onClick={tryDelete}
+              loading={pending}
+              loadingText="Deleting"
+            >
+              Delete
             </Button>
           ) : (
             otherCategories.length > 0 && (
-              <Button variant="destructive" onClick={moveAndDelete} disabled={pending || !targetId}>
-                {pending ? "Moving…" : "Move & delete"}
+              <Button
+                variant="destructive"
+                onClick={moveAndDelete}
+                loading={pending}
+                loadingText="Moving entries and deleting"
+                disabled={!targetId}
+              >
+                Move & delete
               </Button>
             )
           )}

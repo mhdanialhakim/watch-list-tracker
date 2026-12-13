@@ -78,9 +78,16 @@ export function AuthForm({
           </p>
         )}
 
-        {/* Loading state: disable the button and change its label while the action runs. */}
-        <Button type="submit" variant="highlight" size="lg" disabled={pending} className="w-full">
-          {pending ? pendingLabel : submitLabel}
+        {/* Loading state: spinner, disabled, aria-busy; pendingLabel is read to screen readers. */}
+        <Button
+          type="submit"
+          variant="highlight"
+          size="lg"
+          loading={pending}
+          loadingText={pendingLabel}
+          className="w-full"
+        >
+          {submitLabel}
         </Button>
 
         <p className="text-center text-sm text-muted-foreground">

@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { DeleteEntryButton } from "@/components/entries/delete-entry-button";
 import { EntryForm } from "@/components/entries/entry-form";
-import { PageSkeleton } from "@/components/page-skeleton";
+import { FormSkeleton } from "@/components/skeletons";
 import { updateEntry } from "@/lib/entries/actions";
 import { getCategoryOptions, requirePageUser } from "@/lib/entries/queries";
 import { entryIdSchema, type EntryFormValues } from "@/lib/validation/entry";
@@ -18,7 +18,7 @@ export default function EditEntryPage({ params }: PageProps<"/entries/[id]/edit"
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Edit entry</h1>
-      <Suspense fallback={<PageSkeleton rows={4} />}>
+      <Suspense fallback={<FormSkeleton rows={4} />}>
         <EditEntry params={params} />
       </Suspense>
     </div>

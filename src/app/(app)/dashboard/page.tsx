@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { DashboardSkeleton } from "@/components/skeletons";
 import { DashboardFilters } from "@/components/entries/dashboard-filters";
 import { EntryCard, type EntryCardData } from "@/components/entries/entry-card";
 import { buttonVariants } from "@/components/ui/button";
@@ -99,7 +100,7 @@ async function DashboardContent({
   // Empty state: nothing tracked at all.
   if (!filtering && entries.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed bg-card p-12 text-center">
+      <div className="flex flex-col items-center gap-4 rounded-xl glass-list p-12 text-center">
         <h2 className="text-lg font-medium">Nothing tracked yet</h2>
         <p className="max-w-sm text-muted-foreground">
           Add the anime, movie or show you&apos;re watching right now. You only need a title.
@@ -166,15 +167,4 @@ function uniqueTags(tagLists: string[][]) {
     if (!byKey.has(key)) byKey.set(key, tag);
   }
   return [...byKey.values()].sort((a, b) => a.localeCompare(b));
-}
-
-function DashboardSkeleton() {
-  return (
-    <div className="flex animate-pulse flex-col gap-3" aria-busy="true" aria-label="Loading">
-      <div className="h-24 rounded-xl border bg-card" />
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="h-20 rounded-xl border bg-card" />
-      ))}
-    </div>
-  );
 }

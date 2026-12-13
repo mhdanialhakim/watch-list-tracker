@@ -124,8 +124,8 @@ export function EntryForm({
         </Field>
 
         {/* ---- Everything else. <details> opens/closes without any JavaScript. ---- */}
-        <details open={detailsOpen || hasDetailError} className="group rounded-xl border bg-card">
-          <summary className="cursor-pointer list-none rounded-xl px-4 py-3 text-sm font-medium select-none hover:bg-muted">
+        <details open={detailsOpen || hasDetailError} className="group rounded-xl glass-list">
+          <summary className="cursor-pointer list-none rounded-xl px-4 py-3 text-sm font-medium select-none hover:bg-foreground/5">
             <span className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>
             More details
           </summary>
@@ -291,8 +291,14 @@ export function EntryForm({
         )}
 
         <div className="flex gap-3">
-          <Button type="submit" variant="highlight" size="lg" disabled={pending || resizing}>
-            {pending ? pendingLabel : resizing ? "Preparing image…" : submitLabel}
+          <Button
+            type="submit"
+            variant="highlight"
+            size="lg"
+            loading={pending || resizing}
+            loadingText={resizing ? "Preparing image" : pendingLabel}
+          >
+            {submitLabel}
           </Button>
           <Link href="/dashboard" className={buttonVariants({ variant: "ghost", size: "lg" })}>
             Cancel

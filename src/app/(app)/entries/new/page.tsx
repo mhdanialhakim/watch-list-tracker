@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { EntryForm } from "@/components/entries/entry-form";
-import { PageSkeleton } from "@/components/page-skeleton";
+import { FormSkeleton } from "@/components/skeletons";
 import { createEntry } from "@/lib/entries/actions";
 import { getCategoryOptions, requirePageUser } from "@/lib/entries/queries";
 
@@ -12,7 +12,7 @@ export default function NewEntryPage() {
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-2xl font-semibold tracking-tight">Add entry</h1>
-      <Suspense fallback={<PageSkeleton rows={2} />}>
+      <Suspense fallback={<FormSkeleton rows={2} />}>
         <NewEntryForm />
       </Suspense>
     </div>

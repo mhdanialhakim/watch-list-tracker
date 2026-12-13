@@ -65,7 +65,7 @@ export function DashboardFilters({ filters, categories, tags, children }: Dashbo
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-3" role="search">
+      <div className="flex flex-col gap-3 rounded-xl glass p-3" role="search">
         <Input
           type="search"
           value={text}

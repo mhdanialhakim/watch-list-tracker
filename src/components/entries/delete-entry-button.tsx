@@ -48,8 +48,13 @@ export function DeleteEntryButton({ id, title }: { id: string; title: string }) 
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={confirmDelete} disabled={pending}>
-              {pending ? "Deleting…" : "Delete"}
+            <AlertDialogAction
+              variant="destructive"
+              onClick={confirmDelete}
+              loading={pending}
+              loadingText="Deleting"
+            >
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

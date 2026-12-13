@@ -10,7 +10,7 @@ export type BarItem = { key: string; label: string; count: number };
 
 /**
  * A horizontal bar per item, using shadcn's Progress (Base UI) as the bar. One series, one hue
- * (primary), and the count is always written as text, so nothing depends on color alone.
+ * (lime highlight), and the count is always written as text, so nothing depends on color alone.
  * Bars are scaled to the LARGEST item (max), so the biggest one fills the track.
  */
 export function BarList({ items, unit }: { items: BarItem[]; unit: string }) {

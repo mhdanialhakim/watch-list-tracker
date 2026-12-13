@@ -38,7 +38,7 @@ const STATUS_STYLES: Record<WatchStatus, string> = {
 // Server Component: only the +1 button needs client JS.
 export function EntryCard({ entry }: { entry: EntryCardData }) {
   return (
-    <li className="flex items-center gap-4 rounded-xl border bg-card p-4">
+    <li className="flex items-center gap-4 rounded-xl glass-list p-4">
       {entry.cover_image_url ? (
         <CoverImage url={entry.cover_image_url} alt="" width={40} height={60} />
       ) : (
@@ -65,7 +65,7 @@ export function EntryCard({ entry }: { entry: EntryCardData }) {
             <Link
               key={tag}
               href={dashboardHref({ tag })}
-              className="rounded-full px-1.5 hover:bg-muted hover:text-foreground"
+              className="rounded-full px-1.5 hover:bg-foreground/10 hover:text-foreground"
             >
               #{tag}
             </Link>

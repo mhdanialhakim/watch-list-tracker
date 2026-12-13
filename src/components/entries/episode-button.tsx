@@ -78,7 +78,10 @@ export function EpisodeButton({
           variant="secondary"
           onClick={handleClick}
           // Disabled while saving (so a fast second click can't race) and at the last episode.
-          disabled={pending || atTotal}
+          // The number updates instantly (optimistic); the spinner just shows it's still saving.
+          loading={pending}
+          loadingText="Saving"
+          disabled={atTotal}
           aria-label={`Mark next episode of ${title} as watched`}
         >
           +1

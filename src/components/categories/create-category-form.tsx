@@ -34,8 +34,8 @@ export function CreateCategoryForm() {
           />
           <FieldError errors={state.error ? [{ message: state.error }] : undefined} />
         </Field>
-        <Button type="submit" variant="highlight" disabled={pending}>
-          {pending ? "Adding…" : "Add"}
+        <Button type="submit" variant="highlight" loading={pending} loadingText="Adding">
+          Add
         </Button>
       </form>
       <DuplicateNameDialog result={state} />

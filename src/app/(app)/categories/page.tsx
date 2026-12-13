@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { CategoriesSkeleton } from "@/components/skeletons";
 import { CategoryRow, type CategoryRowData } from "@/components/categories/category-row";
 import { CreateCategoryForm } from "@/components/categories/create-category-form";
 import { requirePageUser } from "@/lib/entries/queries";
@@ -61,15 +62,5 @@ async function CategoryList() {
         />
       ))}
     </ul>
-  );
-}
-
-function CategoriesSkeleton() {
-  return (
-    <div className="flex animate-pulse flex-col gap-2" aria-busy="true" aria-label="Loading">
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="h-14 rounded-xl border bg-card" />
-      ))}
-    </div>
   );
 }
