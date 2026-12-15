@@ -12,7 +12,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, signupSchema, type AuthFormState } from "@/lib/validation/auth";
 
-const CHECK_EMAIL = "Check your email to confirm your account, then log in.";
+const CHECK_EMAIL = "Check your email to confirm your account.";
 
 /**
  * Supabase signup errors -> our own messages. Matched by the stable `code`, not the English text.
@@ -33,8 +33,13 @@ function signupErrorState(error: AuthError, email: string): AuthFormState {
         email,
       };
     case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
       return { error: "Too many attempts. Please wait a few minutes and try again.", email };
+    case "over_email_send_rate_limit":
+      // The built-in email sender allows only a few emails per hour for the whole project.
+      return {
+        error: "We can't send more emails right now. Please try again in up to an hour.",
+        email,
+      };
     default:
       return {
         error: "Couldn't create your account. If you already have one, log in instead.",
@@ -43,11 +48,16 @@ function signupErrorState(error: AuthError, email: string): AuthFormState {
   }
 }
 
-/** Absolute URL of our email-confirmation route, on whichever site the form was submitted from. */
-async function confirmUrl() {
+/**
+ * Absolute URL of our email-confirmation route, on whichever site the form was submitted from
+ * (localhost, the Vercel URL, a preview deploy), so no NEXT_PUBLIC_SITE_URL is needed.
+ * Returns undefined when there's no Origin header; Supabase then falls back to the Site URL.
+ */
+async function confirmUrl(): Promise<string | undefined> {
   // Next.js already rejects Server Action requests whose Origin doesn't match the host (CSRF
   // protection), and Supabase only honours allow-listed URLs, so this can't point elsewhere.
-  const origin = (await headers()).get("origin") ?? "http://localhost:3000";
+  const origin = (await headers()).get("origin");
+  if (!origin) return undefined;
   return new URL("/auth/confirm", origin).toString();
 }
 
@@ -104,9 +114,10 @@ export async function signup(_prev: AuthFormState, formData: FormData): Promise<
 
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    // Where the email link should point: THIS site's /auth/confirm (localhost now, Vercel later).
-    // The email template uses it as {{ .RedirectTo }}. Supabase only accepts it if it matches the
-    // Redirect URLs allow-list in the dashboard; otherwise it falls back to the Site URL.
+    // Where the email link should land: THIS site's /auth/confirm. The default template's
+    // {{ .ConfirmationURL }} sends people to Supabase first, which then redirects here with
+    // ?code=... Supabase only accepts this URL if it matches the Redirect URLs allow-list in the
+    // dashboard; otherwise it falls back to the Site URL.
     options: { emailRedirectTo: await confirmUrl() },
   });
   if (error) return signupErrorState(error, raw.email);
