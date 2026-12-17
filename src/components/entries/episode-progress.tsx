@@ -143,7 +143,8 @@ export function EpisodeProgress({
       </div>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <AlertDialogContent>
+        {/* Three buttons need more room than the default max-w-sm to sit on one row. */}
+        <AlertDialogContent className="data-[size=default]:sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle>Last episode! Mark as completed?</AlertDialogTitle>
             <AlertDialogDescription>
